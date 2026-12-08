@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مول الحانوت والشفّار</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-grad-1: #131c31;
+      --bg-grad-2: #0f292e;
+      --card: rgba(20, 29, 49, 0.95);
+      --card-inner: #18233c;
+      --accent-cyan: #14b8a6;
+      --accent-coral: #f97316;
+      --accent-violet: #8b5cf6;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #e11d48;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, .selectable {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.16), transparent 45%),
+        linear-gradient(160deg, var(--bg-grad-1) 0%, var(--bg-main) 65%, var(--bg-grad-2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* شاشة صغيورة وملمومة */
+    .container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      background: linear-gradient(90deg, #2dd4bf, #a78bfa, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2, h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #5eead4;
+    }
+
+    p {
+      margin: 0 0 8px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.85rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input {
+      flex: 1;
+      min-width: 110px;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    button.coral {
+      background: linear-gradient(135deg, var(--accent-coral), #ea580c);
+    }
+
+    button.violet {
+      background: linear-gradient(135deg, var(--accent-violet), #6d28d9);
+    }
+
+    button.secondary {
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    button.recording {
+      background: #e11d48;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .room-badge {
+      display: inline-block;
+      background: #090e1a;
+      border: 1px dashed #2dd4bf;
+      color: #2dd4bf;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 5px;
+      direction: ltr;
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.14);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+
+    .status-pill.offline {
+      background: rgba(249, 115, 22, 0.14);
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.35);
+    }
+
+    .timer-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .timer-urgent {
+      color: #fb7185;
+    }
+
+    /* زر 3 النقط والكتابة اللي كتبان غير ملي تبرك عليه */
+    .top-bar-small {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      position: relative;
+    }
+
+    .dots-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 9px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .dots-popover {
+      margin-bottom: 8px;
+      background: #090e1a;
+      border: 1px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    /* كارطة عادية غير مقلوبة عند الضغط، وتقلب ملي تبقى ضاغط مطولاً */
+    .my-card {
+      background: var(--card-inner);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      border-radius: 13px;
+      padding: 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .my-card.card-turned-over {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(249, 115, 22, 0.2));
+      border-color: #fb923c;
+      transform: scale(0.99);
+    }
+
+    .narrator-box {
+      background: #090e1a;
+      border-right: 3px solid var(--accent-violet);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin: 8px 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .player-item {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+    }
+
+    .player-item.dead {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #090e1a;
+      color: #a78bfa;
+      border: 1px solid var(--border);
+    }
+
+    .chat-box {
+      max-height: 130px;
+      overflow-y: auto;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+    }
+
+    .chat-msg {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--card-inner);
+    }
+
+    .chat-msg.ai {
+      border-right: 2px solid var(--accent-coral);
+      background: rgba(249, 115, 22, 0.12);
+    }
+
+    .silence-note {
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #ddd6fe;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- رأس صغير -->
+    <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <h1>🏮 مول الحانوت والشفّار</h1>
+        <span id="connStatus" class="status-pill offline">إعداد</span>
+      </div>
+      <div class="row">
+        <button id="toggleSoundBtn" class="secondary">🔊 الصوت</button>
+        <button id="testVoiceBtn" class="secondary">🎵 صوت</button>
+        <button id="toggleAiConfigBtn" class="violet">🤖 AI</button>
+      </div>
+      <div id="aiConfigPanel" class="hidden" style="margin-top: 8px;">
+        <div class="row">
+          <input id="geminiKeyInput" type="password" placeholder="مفتاح Gemini API (اختياري)" />
+          <button id="saveKeyBtn" class="coral">حفظ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- دخول الغرفة -->
+    <div id="lobbyChoiceSection" class="card">
+      <h2>📱 دخول الغرفة</h2>
+      <div class="row" style="margin-bottom: 8px;">
+        <input id="myNameInput" type="text" placeholder="سميتك" maxlength="16" />
+        <button id="createOnlineRoomBtn">إنشاء غرفة</button>
+      </div>
+      <div class="row">
+        <input id="joinCodeInput" type="text" inputmode="numeric" maxlength="4" placeholder="كود 4 أرقام" />
+        <button id="joinOnlineRoomBtn" class="coral">دخول</button>
+      </div>
+    </div>
+
+    <!-- صالة الانتظار -->
+    <div id="waitingRoomSection" class="card hidden">
+      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+        <div id="roomCodeDisplay" class="room-badge">----</div>
+        <button id="copyCodeBtn" class="secondary">نسخ</button>
+      </div>
+      <div id="hostControls" class="hidden" style="margin-bottom: 8px;">
+        <div class="row">
+          <button id="addBotsBtn" class="secondary" style="flex: 1;">+ لاعبين AI</button>
+          <button id="startGameBtn" class="coral" disabled>بدأ</button>
+        </div>
+      </div>
+      <p id="guestWaitMsg" class="hidden">كتسنى مول الغرفة يبدا...</p>
+      <span id="playerCountLabel" class="tag">اللاعبون ( 0 / 4 )</span>
+      <div id="playersList" class="players-list"></div>
+    </div>
+
+    <!-- ساحة اللعب -->
+    <div id="gameSection" class="card hidden">
+      <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+        <h2 id="phaseTitle" style="margin: 0;">🌙 الليل</h2>
+        <span id="roundBadge" class="tag">جولة 1</span>
+      </div>
+
+      <!-- مؤقت 45 ثانية -->
+      <div id="timerStrip" class="timer-strip">
+        <span>⏱️ الوقت:</span>
+        <span id="timerSeconds">45 ثانية</span>
+      </div>
+
+      <!-- زر 3 النقط: يظهر الكتابة فقط عند الضغط عليه -->
+      <div class="top-bar-small">
+        <span style="font-size: 0.8rem; color: var(--muted);">الكارطة ديالك</span>
+        <button id="dotsMenuBtn" class="dots-btn" title="خيارات">⋮</button>
+      </div>
+      <div id="dotsTextBox" class="dots-popover hidden">
+        برك مرة وحدة على الكارطة باش تطلع عادية بلا قلب، وإلا بقيتي ضاغط مطولاً على الكارطة غاتقلب وتبان التفاصيل ديالها. (الوقت 45ث: إلا كملتي كيمشي، وإلا تعطلتي ما كيدار والو).
+      </div>
+
+      <!-- الكارطة: ضغطة عادية تطلعها بلا قلب، وضغط مطول يقلبها -->
+      <div id="myRoleCard" class="my-card">
+        <div id="cardDefaultView">
+          <strong style="color: #5eead4; font-size: 0.92rem;">🎴 كارطة اللاعب</strong>
+          <p style="margin: 4px 0 0; font-size: 0.8rem;">برك باش تشوفها، أو ابقى ضاغط مطولاً باش تقلبها.</p>
+        </div>
+        <div id="cardNormalView" class="hidden">
+          <strong id="myRoleTitle" style="color: #5eead4; font-size: 0.98rem;"></strong>
+          <p id="myRoleDesc" style="margin: 4px 0 0; color: var(--text); font-size: 0.82rem;"></p>
+        </div>
+        <div id="cardFlippedView" class="hidden">
+          <strong id="myFlippedTitle" style="color: #fb923c; font-size: 0.98rem;"></strong>
+          <p id="myFlippedTip" style="margin: 4px 0 0; color: var(--text); font-size: 0.82rem;"></p>
+        </div>
+      </div>
+
+      <!-- الراوي -->
+      <div class="narrator-box">
+        <div id="narratorText">الليل طاح...</div>
+        <div class="row" style="margin-top: 6px; justify-content: space-between;">
+          <span id="audioCueStatus" style="font-size: 0.74rem; color: #5eead4;"></span>
+          <button id="replayNarratorBtn" class="secondary" style="padding: 4px 8px; font-size: 0.76rem;">🔊 سمع</button>
+        </div>
+      </div>
+
+      <!-- أزرار القرار -->
+      <div id="actionArea"></div>
+
+      <!-- النقاش والصوت (مسدود في الليل، مفتوح في النهار) -->
+      <div style="margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px;">
+        <div class="row" style="justify-content: space-between;">
+          <h3 style="margin: 0; font-size: 0.9rem;">💬 النقاش</h3>
+          <button id="askAiNarratorBtn" class="violet" style="padding: 4px 9px; font-size: 0.76rem;">🤖 تعليق AI</button>
+        </div>
+        <div id="nightSilenceNotice" class="silence-note hidden">
+          🤫 الليل هذا... ممنوع الهضرة والميكرو دابا.
+        </div>
+        <div id="dayTalkControls">
+          <div id="chatBox" class="chat-box"></div>
+          <div class="row" style="margin-top: 6px;">
+            <button id="micChatBtn" class="coral">🎤</button>
+            <input id="chatInput" type="text" placeholder="رسالة..." maxlength="120" />
+            <button id="sendChatBtn">إرسال</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 10px; font-size: 0.9rem;">اللاعبون:</h3>
+      <div id="gamePlayersList" class="players-list"></div>
+
+      <div id="hostResetArea" class="row hidden" style="margin-top: 10px;">
+        <button id="resetGameBtn" class="secondary" style="width: 100%;">جولة جديدة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROLES_INFO = {
+      thief: {
+        title: "🥷 الشفّار",
+        desc: "دورك تسرق بالليل فـ 45 ثانية وتخبي راسك فـ النهار.",
+        flippedTitle: "🔄 الكارطة مقلوبة — الشفّار",
+        flippedTip: "إلا تعطلتي وسالات 45 ثانية ما غتقتل حد. رد البال لصندوق الحانوت وتبديل الكراسي."
+      },
+      shopkeeper: {
+        title: "🏪 مول الحانوت",
+        desc: "كتحمي لاعب أو صندوق الحانوت بالليل فـ 45 ثانية.",
+        flippedTitle: "🔄 الكارطة مقلوبة — مول الحانوت",
+        flippedTip: "حماية ذكية بالليل كتمنع ضربة الشفّار."
+      },
+      guard: {
+        title: "🔦 العسّاس",
+        desc: "كتكشف لاعب بالليل فـ 45 ثانية باش تعرف واش هو الشفّار.",
+        flippedTitle: "🔄 الكارطة مقلوبة — العسّاس",
+        flippedTip: "فـ انقطاع الضوء الرؤية كتنقص، راقب مزيان."
+      },
+      gossip: {
+        title: "👵 الجارة البرّاكة",
+        desc: "كتراقبي لاعب بالليل فـ 45 ثانية باش تعرفي تحركاتو.",
+        flippedTitle: "🔄 الكارطة مقلوبة — الجارة البرّاكة",
+        flippedTip: "جمع الملاحظات بالليل واستعملهم فـ نقاش النهار."
+      },
+      herbalist: {
+        title: "🧙‍♂️ العطّار",
+        desc: "عندك جرعة دواء وسم مرة فالجولة (45 ثانية).",
+        flippedTitle: "🔄 الكارطة مقلوبة — العطّار",
+        flippedTip: "اختار وقت مناسب للدواء أو السم قبل ما يسالي الوقت."
+      },
+      journalist: {
+        title: "📰 الصحافي",
+        desc: "فـ النهار كتستجوب مشتبه فيه وتكشف إشارة شك.",
+        flippedTitle: "🔄 الكارطة مقلوبة — الصحافي",
+        flippedTip: "استعمل سؤالك فـ النهار باش تبيّن الحقيقة."
+      },
+      sniper: {
+        title: "🎯 القنّاص",
+        desc: "إلا تقصيتي بالتصويت عندك 45 ثانية تدي معاك واحد.",
+        flippedTitle: "🔄 الكارطة مقلوبة — القنّاص",
+        flippedTip: "إلا سالاو 45 ثانية وما اختاريتيش ما كيتقصاش حد معاك."
+      },
+      chief: {
+        title: "🗣️ شيخ الحومة",
+        desc: "صوتك فـ تصويت النهار كيتحسب بـ 2 أصوات.",
+        flippedTitle: "🔄 الكارطة مقلوبة — شيخ الحومة",
+        flippedTip: "صوتك مضاعف فـ النهار (45 ثانية)."
+      },
+      resident: {
+        title: "🏘️ ولد الحومة",
+        desc: "التزم الصمت بالليل، وصوّت فـ النهار فـ 45 ثانية.",
+        flippedTitle: "🔄 الكارطة مقلوبة — ولد الحومة",
+        flippedTip: "راقب الهضرة وتبديل الكراسي فـ النهار."
+      }
+    };
+
+    const RECORDED_AUDIO_FILES = {
+      night: "./night.mp3",
+      day: "./day.mp3",
+      vote: "./vote.mp3",
+      win: "./win.mp3",
+      click: "./click.mp3"
+    };
+
+    const PHASE_DURATION = 45;
+
+    let peer = null;
+    let isHost = false;
+    let hostConn = null;
+    let guestConns = {};
+    let myPeerId = "";
+    let myName = "";
+    let roomCode = "";
+    let soundOn = true;
+    let lastNarratorSeen = "";
+    let geminiApiKey = localStorage.getItem("moul_gemini_key") || "";
+    let currentAudioPlayer = null;
+    let recognition = null;
+    let isListening = false;
+    let hostTimerInterval = null;
+
+    // حالة الكارطة: 'closed' (مسدودة) | 'shown' (طالعة بلا قلب) | 'flipped' (مقلوبة بعد ضغط مطول)
+    let cardState = "closed";
+    let longPressTimer = null;
+    let longPressTriggered = false;
+
+    let gameState = {
+      phase: "lobby",
+      round: 1,
+      timeLeft: PHASE_DURATION,
+      blackout: false,
+      shopBoxType: "trap",
+      swappedInfo: "",
+      journalistUsedRound: 0,
+      narrator: "مرحباً بكم في حومة مول الحانوت والشفّار!",
+      players: [],
+      nightActions: {
+        thiefTarget: null,
+        thiefOpenedBox: false,
+        guardTarget: null,
+        keeperTarget: null,
+        keeperSecuredBox: false,
+        gossipTarget: null,
+        herbalistAction: null,
+        actedIds: {}
+      },
+      herbalistUsed: { heal: false, poison: false },
+      sniperId: null,
+      votes: {},
+      chat: []
+    };
+
+    let clientView = null;
+
+    if (geminiApiKey) {
+      document.getElementById("geminiKeyInput").value = geminiApiKey;
+    }
+
+    // زر 3 النقط: يظهر الكتابة فقط ملي تبرك عليه
+    document.getElementById("dotsMenuBtn").onclick = () => {
+      document.getElementById("dotsTextBox").classList.toggle("hidden");
+    };
+
+    // الكارطة: بركة عادية تطلعها بلا قلب، وضغط مطول يقلبها
+    const myRoleCardEl = document.getElementById("myRoleCard");
+
+    function updateCardDisplay() {
+      const defEl = document.getElementById("cardDefaultView");
+      const normEl = document.getElementById("cardNormalView");
+      const flipEl = document.getElementById("cardFlippedView");
+
+      defEl.classList.toggle("hidden", cardState !== "closed");
+      normEl.classList.toggle("hidden", cardState !== "shown");
+      flipEl.classList.toggle("hidden", cardState !== "flipped");
+      myRoleCardEl.classList.toggle("card-turned-over", cardState === "flipped");
+    }
+
+    function startLongPress() {
+      longPressTriggered = false;
+      clearTimeout(longPressTimer);
+      longPressTimer = setTimeout(() => {
+        longPressTriggered = true;
+        cardState = cardState === "flipped" ? "shown" : "flipped";
+        updateCardDisplay();
+        playAudioCue("click");
+      }, 550);
+    }
+
+    function cancelLongPress() {
+      clearTimeout(longPressTimer);
+    }
+
+    myRoleCardEl.addEventListener("pointerdown", startLongPress);
+    myRoleCardEl.addEventListener("pointerup", cancelLongPress);
+    myRoleCardEl.addEventListener("pointerleave", cancelLongPress);
+    myRoleCardEl.addEventListener("pointercancel", cancelLongPress);
+
+    myRoleCardEl.addEventListener("click", () => {
+      if (longPressTriggered) {
+        longPressTriggered = false;
+        return;
+      }
+      // بركة عادية: تطلع الكارطة بلا قلب (وإذا كانت مقلوبة ترجع عادية)
+      cardState = cardState === "closed" ? "shown" : "closed";
+      updateCardDisplay();
+      playAudioCue("click");
+    });
+
+    function stopMicIfActive() {
+      isListening = false;
+      const micBtn = document.getElementById("micChatBtn");
+      if (micBtn) {
+        micBtn.classList.remove("recording");
+        micBtn.textContent = "🎤";
+      }
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+    }
+
+    function createFallbackWavUrl(cue = "click") {
+      const sampleRate = 22050;
+      const notes = cue === "night" ? [330, 262, 220]
+        : cue === "day" ? [440, 554, 659]
+        : cue === "win" ? [523, 659, 784, 1046]
+        : [587, 784];
+
+      const noteDuration = 0.15;
+      const totalSamples = Math.floor(sampleRate * noteDuration * notes.length);
+      const buffer = new ArrayBuffer(44 + totalSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + totalSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, totalSamples * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < totalSamples; i++) {
+        const noteIdx = Math.min(notes.length - 1, Math.floor(i / (sampleRate * noteDuration)));
+        const t = (i % Math.floor(sampleRate * noteDuration)) / sampleRate;
+        const env = Math.min(1, t * 20) * Math.max(0, 1 - t / noteDuration);
+        const sample = Math.sin(2 * Math.PI * notes[noteIdx] * t) * 0.28 * env;
+        view.setInt16(offset, sample * 32767, true);
+        offset += 2;
+      }
+
+      const blob = new Blob([buffer], { type: "audio/wav" });
+      return URL.createObjectURL(blob);
+    }
+
+    function playAudioCue(cue = "click") {
+      if (!soundOn) return;
+      const statusEl = document.getElementById("audioCueStatus");
+      try {
+        if (currentAudioPlayer) {
+          currentAudioPlayer.pause();
+          currentAudioPlayer.currentTime = 0;
+        }
+        const fileUrl = RECORDED_AUDIO_FILES[cue];
+        const player = new Audio(fileUrl || createFallbackWavUrl(cue));
+        currentAudioPlayer = player;
+
+        player.onplaying = () => {
+          if (statusEl) statusEl.textContent = `🎵 ${cue}`;
+        };
+        player.onended = () => {
+          if (statusEl) statusEl.textContent = "";
+        };
+        player.onerror = () => {
+          const fallback = new Audio(createFallbackWavUrl(cue));
+          currentAudioPlayer = fallback;
+          fallback.play().catch(() => {});
+        };
+
+        player.play().catch(() => {
+          const fallback = new Audio(createFallbackWavUrl(cue));
+          currentAudioPlayer = fallback;
+          fallback.play().catch(() => {});
+        });
+      } catch (e) {}
+    }
+
+    function setConnStatus(text, online = true) {
+      const el = document.getElementById("connStatus");
+      el.textContent = text;
+      el.classList.toggle("offline", !online);
+    }
+
+    function showSection(id) {
+      ["lobbyChoiceSection", "waitingRoomSection", "gameSection"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
+
+    function buildPersonalState(targetPlayerId) {
+      const me = gameState.players.find(p => p.id === targetPlayerId);
+      const revealAll = gameState.phase === "gameover";
+      return {
+        phase: gameState.phase,
+        round: gameState.round,
+        timeLeft: gameState.timeLeft,
+        blackout: gameState.blackout,
+        swappedInfo: gameState.swappedInfo,
+        journalistCanAct: gameState.phase === "day" && me?.role === "journalist" && me?.alive && gameState.journalistUsedRound !== gameState.round,
+        narrator: gameState.narrator,
+        myRole: me ? me.role : "resident",
+        myAlive: me ? me.alive : false,
+        myActed: Boolean(gameState.nightActions.actedIds[targetPlayerId]),
+        herbalistUsed: gameState.herbalistUsed,
+        sniperId: gameState.sniperId,
+        players: gameState.players.map(p => ({
+          id: p.id,
+          name: p.name,
+          alive: p.alive,
+          isBot: p.isBot,
+          role: (revealAll || p.id === targetPlayerId) ? p.role : null
+        })),
+        myVoted: Boolean(gameState.votes[targetPlayerId]),
+        votesCount: Object.keys(gameState.votes).length,
+        aliveCount: gameState.players.filter(p => p.alive).length,
+        chat: gameState.chat.slice(-20)
+      };
+    }
+
+    function broadcastState() {
+      if (!isHost) return;
+      clientView = buildPersonalState(myPeerId);
+      renderClientView();
+
+      Object.entries(guestConns).forEach(([pid, conn]) => {
+        if (conn && conn.open) {
+          conn.send({ type: "STATE_UPDATE", state: buildPersonalState(pid) });
+        }
+      });
+    }
+
+    function startHostPhaseTimer() {
+      stopHostPhaseTimer();
+      gameState.timeLeft = PHASE_DURATION;
+      broadcastState();
+
+      hostTimerInterval = setInterval(() => {
+        if (!isHost) return stopHostPhaseTimer();
+        if (gameState.phase === "lobby" || gameState.phase === "gameover") {
+          return stopHostPhaseTimer();
+        }
+
+        gameState.timeLeft -= 1;
+
+        if (gameState.timeLeft <= 0) {
+          stopHostPhaseTimer();
+          if (gameState.phase === "night") {
+            hostResolveNightToDay(true);
+          } else if (gameState.phase === "day") {
+            hostFinalizeDayVotes(true);
+          } else if (gameState.phase === "sniper_revenge") {
+            gameState.sniperId = null;
+            hostStartNextNight();
+          }
+        } else {
+          broadcastState();
+        }
+      }, 1000);
+    }
+
+    function stopHostPhaseTimer() {
+      if (hostTimerInterval) {
+        clearInterval(hostTimerInterval);
+        hostTimerInterval = null;
+      }
+    }
+
+    async function generateAiNarratorComment(customPrompt = "") {
+      const aliveNames = gameState.players.filter(p => p.alive).map(p => p.name).join("، ");
+      const recentChat = gameState.chat.slice(-5).map(m => `${m.sender}: ${m.text}`).join(" | ");
+
+      if (geminiApiKey) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{
+                  text: "أنت راوي لعبة 'مول الحانوت والشفّار' المغربية. تكلم بالدارجة المغربية في جملتين قصيرتين فقط ولا تكشف الأدوار السرية."
+                }]
+              },
+              contents: [{
+                role: "user",
+                parts: [{
+                  text: `المرحلة: ${gameState.phase} | الجولة: ${gameState.round} | الأحياء: ${aliveNames} | الكلام: ${recentChat} | ${customPrompt}`
+                }]
+              }]
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (aiText) return aiText.trim();
+          }
+        } catch (e) {}
+      }
+
+      const lines = [
+        `يا أهل الحومة (${aliveNames})، الشكوك زادت و45 ثانية كدوز!`,
+        `تبدل الكراسي وصندوق الحانوت دارو حالة فـ الدرب!`,
+        `شكون اللي كيدافع على راسو بزاف اليوم؟`
+      ];
+      return lines[Math.floor(Math.random() * lines.length)];
+    }
+
+    function hostAssignRoles() {
+      const rolesOrder = [
+        "thief", "shopkeeper", "guard", "gossip",
+        "herbalist", "journalist", "sniper", "chief", "resident"
+      ];
+      const shuffled = [...gameState.players].sort(() => Math.random() - 0.5);
+      shuffled.forEach((p, idx) => {
+        p.role = rolesOrder[idx] || "resident";
+        p.alive = true;
+      });
+      gameState.players = gameState.players.map(orig => shuffled.find(s => s.id === orig.id));
+    }
+
+    function hostPrepareRoundEvents() {
+      gameState.blackout = gameState.round % 2 === 0;
+      gameState.shopBoxType = Math.random() < 0.5 ? "reward" : "trap";
+      gameState.swappedInfo = "";
+
+      if (gameState.round >= 2 && gameState.players.length >= 4) {
+        const idxA = Math.floor(Math.random() * gameState.players.length);
+        let idxB = Math.floor(Math.random() * gameState.players.length);
+        if (idxB === idxA) idxB = (idxA + 1) % gameState.players.length;
+
+        const pA = gameState.players[idxA];
+        const pB = gameState.players[idxB];
+        gameState.players[idxA] = pB;
+        gameState.players[idxB] = pA;
+
+        let note = `🪑 تبدل كرسي ${pA.name} مع ${pB.name}.`;
+        if (!gameState.nightActions.thiefTarget && (pA.role === "thief" || pB.role === "thief")) {
+          const tmp = pA.role;
+          pA.role = pB.role;
+          pB.role = tmp;
+          note += ` وتبدل دور ${pA.name} مع ${pB.name} حيت الشفّار ما ضربش الليلة الفايتة.`;
+        }
+        gameState.swappedInfo = note;
+      } else if (gameState.blackout) {
+        gameState.swappedInfo = "⚡ انقطاع الضوء في الدرب!";
+      } else {
+        gameState.swappedInfo = "📦 صندوق الحانوت: غنيمة ولا فخ؟";
+      }
+    }
+
+    function hostRunBotNightActions() {
+      const alive = gameState.players.filter(p => p.alive);
+      alive.filter(p => p.isBot).forEach(bot => {
+        const others = alive.filter(o => o.id !== bot.id);
+        if (bot.role === "thief" && others.length) {
+          gameState.nightActions.thiefTarget = others[Math.floor(Math.random() * others.length)].id;
+          gameState.nightActions.actedIds[bot.id] = true;
+        } else if (bot.role === "shopkeeper" && alive.length) {
+          gameState.nightActions.keeperTarget = alive[Math.floor(Math.random() * alive.length)].id;
+          gameState.nightActions.actedIds[bot.id] = true;
+        } else if (bot.role === "guard" && others.length) {
+          gameState.nightActions.guardTarget = others[Math.floor(Math.random() * others.length)].id;
+          gameState.nightActions.actedIds[bot.id] = true;
+        } else if (bot.role === "gossip" && others.length) {
+          gameState.nightActions.gossipTarget = others[Math.floor(Math.random() * others.length)].id;
+          gameState.nightActions.actedIds[bot.id] = true;
+        } else if (bot.role === "herbalist") {
+          gameState.nightActions.herbalistAction = { mode: "skip", targetId: null };
+          gameState.nightActions.actedIds[bot.id] = true;
+        }
+      });
+    }
+
+    function hostCheckNightEarlyComplete() {
+      const nightRoles = ["thief", "shopkeeper", "guard", "gossip", "herbalist"];
+      const activeNightActors = gameState.players.filter(p => p.alive && nightRoles.includes(p.role));
+      if (activeNightActors.every(actor => Boolean(gameState.nightActions.actedIds[actor.id]))) {
+        stopHostPhaseTimer();
+        hostResolveNightToDay(false);
+      } else {
+        broadcastState();
+      }
+    }
+
+    function hostResolveNightToDay(timedOut = false) {
+      let victimId = gameState.nightActions.thiefTarget;
+      const protectedId = gameState.nightActions.keeperTarget;
+      const herb = gameState.nightActions.herbalistAction;
+      let news = "☀️ طلع النهار! ";
+
+      if (gameState.nightActions.thiefOpenedBox && !gameState.nightActions.keeperSecuredBox) {
+        if (gameState.shopBoxType === "trap") {
+          news += "🪤 الشفّار طاح فـ فخ صندوق الحانوت وما ضرب حد! ";
+          victimId = null;
+        } else {
+          news += "🎁 الشفّار ربح غنيمة من صندوق الحانوت! ";
+        }
+      } else if (gameState.nightActions.keeperSecuredBox) {
+        news += "🏪 مول الحانوت أمّن صندوق الحانوت! ";
+      }
+
+      if (timedOut && !victimId && !gameState.nightActions.thiefOpenedBox) {
+        news += "سالاو 45 ثانية وما تقتل حد هاد الليلة! ";
+      } else if (victimId) {
+        if (victimId === protectedId) {
+          news += "مول الحانوت حمى الضحية! ";
+        } else if (herb && herb.mode === "heal" && herb.targetId === victimId && !gameState.herbalistUsed.heal) {
+          gameState.herbalistUsed.heal = true;
+          news += "العطّار عتق الضحية بالدواء! ";
+        } else {
+          const victim = gameState.players.find(p => p.id === victimId);
+          if (victim) {
+            victim.alive = false;
+            news += `تقصى ${victim.name} هاد الليلة! `;
+          }
+        }
+      }
+
+      if (herb && herb.mode === "poison" && herb.targetId && !gameState.herbalistUsed.poison) {
+        gameState.herbalistUsed.poison = true;
+        const poisoned = gameState.players.find(p => p.id === herb.targetId && p.alive);
+        if (poisoned) {
+          poisoned.alive = false;
+          news += `العطّار سمّم ${poisoned.name}! `;
+        }
+      }
+
+      if (hostCheckWin()) return;
+
+      gameState.phase = "day";
+      gameState.votes = {};
+      gameState.narrator = news + "45 ثانية للنقاش والتصويت.";
+      gameState.chat.push({ id: Date.now(), sender: "🤖 الراوي", text: gameState.narrator, isAi: true });
+
+      const alive = gameState.players.filter(p => p.alive);
+      alive.filter(p => p.isBot).forEach(bot => {
+        const candidates = alive.filter(c => c.id !== bot.id);
+        if (candidates.length) {
+          gameState.votes[bot.id] = candidates[Math.floor(Math.random() * candidates.length)].id;
+        }
+      });
+
+      startHostPhaseTimer();
+      hostCheckDayVotesEarlyComplete();
+    }
+
+    function hostCheckDayVotesEarlyComplete() {
+      const alive = gameState.players.filter(p => p.alive);
+      if (Object.keys(gameState.votes).length >= alive.length) {
+        stopHostPhaseTimer();
+        hostFinalizeDayVotes(false);
+      } else {
+        broadcastState();
+      }
+    }
+
+    function hostFinalizeDayVotes(timedOut = false) {
+      const tally = {};
+      Object.entries(gameState.votes).forEach(([voterId, targetId]) => {
+        const voter = gameState.players.find(p => p.id === voterId);
+        const weight = (voter && voter.role === "chief") ? 2 : 1;
+        tally[targetId] = (tally[targetId] || 0) + weight;
+      });
+
+      let maxVotes = 0;
+      let eliminatedId = null;
+      Object.entries(tally).forEach(([tid, count]) => {
+        if (count > maxVotes) {
+          maxVotes = count;
+          eliminatedId = tid;
+        }
+      });
+
+      if (!eliminatedId) {
+        gameState.chat.push({
+          id: Date.now(),
+          sender: "🤖 الراوي",
+          text: timedOut ? "⏱️ سالاو 45 ثانية وما تقصى حد!" : "ما تقصى حد اليوم.",
+          isAi: true
+        });
+        hostStartNextNight();
+        return;
+      }
+
+      const eliminated = gameState.players.find(p => p.id === eliminatedId);
+      if (eliminated) {
+        eliminated.alive = false;
+        gameState.chat.push({
+          id: Date.now(),
+          sender: "🤖 الراوي",
+          text: `🗳️ تم إقصاء ${eliminated.name}.`,
+          isAi: true
+        });
+
+        if (eliminated.role === "sniper" && !hostCheckWin()) {
+          gameState.phase = "sniper_revenge";
+          gameState.sniperId = eliminated.id;
+          gameState.narrator = `🎯 القنّاص ${eliminated.name} عندو 45 ثانية يدي معاه واحد!`;
+          if (eliminated.isBot) {
+            const aliveTargets = gameState.players.filter(p => p.alive);
+            if (aliveTargets.length) {
+              const target = aliveTargets[Math.floor(Math.random() * aliveTargets.length)];
+              target.alive = false;
+              gameState.chat.push({
+                id: Date.now(),
+                sender: "🤖 الراوي",
+                text: `🎯 القنّاص دا معاه ${target.name}.`,
+                isAi: true
+              });
+            }
+            gameState.sniperId = null;
+            if (!hostCheckWin()) hostStartNextNight();
+            return;
+          }
+          startHostPhaseTimer();
+          return;
+        }
+      }
+
+      if (hostCheckWin()) return;
+      hostStartNextNight();
+    }
+
+    function hostStartNextNight() {
+      gameState.round += 1;
+      gameState.phase = "night";
+      gameState.sniperId = null;
+      gameState.nightActions = {
+        thiefTarget: null,
+        thiefOpenedBox: false,
+        guardTarget: null,
+        keeperTarget: null,
+        keeperSecuredBox: false,
+        gossipTarget: null,
+        herbalistAction: null,
+        actedIds: {}
+      };
+      hostPrepareRoundEvents();
+      gameState.narrator = `🌙 الجولة ${gameState.round}: الليل (45ث). ممنوع الهضرة. ${gameState.swappedInfo}`;
+      hostRunBotNightActions();
+      startHostPhaseTimer();
+      hostCheckNightEarlyComplete();
+    }
+
+    function hostCheckWin() {
+      const alive = gameState.players.filter(p => p.alive);
+      const thief = gameState.players.find(p => p.role === "thief");
+      const thiefAlive = alive.some(p => p.role === "thief");
+
+      if (!thiefAlive) {
+        stopHostPhaseTimer();
+        gameState.blackout = false;
+        gameState.phase = "gameover";
+        gameState.narrator = `🎉 ربحو أهل الحومة! الشفّار كان هو ${thief.name}.`;
+        gameState.chat.push({ id: Date.now(), sender: "🤖 الراوي", text: gameState.narrator, isAi: true });
+        broadcastState();
+        return true;
+      }
+
+      if (alive.length <= 2 && thiefAlive) {
+        stopHostPhaseTimer();
+        gameState.blackout = false;
+        gameState.phase = "gameover";
+        gameState.narrator = `🥷 ربح الشفّار (${thief.name})!`;
+        gameState.chat.push({ id: Date.now(), sender: "🤖 الراوي", text: gameState.narrator, isAi: true });
+        broadcastState();
+        return true;
+      }
+      return false;
+    }
+
+    function handleIncomingAction(senderId, msg) {
+      if (!isHost) return;
+
+      if (msg.type === "JOIN") {
+        if (gameState.phase !== "lobby") return;
+        if (!gameState.players.some(p => p.id === senderId)) {
+          gameState.players.push({
+            id: senderId,
+            name: msg.name.slice(0, 16),
+            role: "resident",
+            alive: true,
+            isBot: false
+          });
+        }
+        broadcastState();
+      } else if (msg.type === "NIGHT_ACTION" && gameState.phase === "night") {
+        const actor = gameState.players.find(p => p.id === senderId && p.alive);
+        if (!actor || gameState.nightActions.actedIds[senderId]) return;
+
+        if (actor.role === "thief") {
+          if (msg.openBox) gameState.nightActions.thiefOpenedBox = true;
+          else gameState.nightActions.thiefTarget = msg.targetId;
+        } else if (actor.role === "shopkeeper") {
+          if (msg.secureBox) gameState.nightActions.keeperSecuredBox = true;
+          else gameState.nightActions.keeperTarget = msg.targetId;
+        } else if (actor.role === "guard") {
+          gameState.nightActions.guardTarget = msg.targetId;
+        } else if (actor.role === "gossip") {
+          gameState.nightActions.gossipTarget = msg.targetId;
+        } else if (actor.role === "herbalist") {
+          gameState.nightActions.herbalistAction = { mode: msg.mode || "skip", targetId: msg.targetId || null };
+        }
+
+        gameState.nightActions.actedIds[senderId] = true;
+        hostCheckNightEarlyComplete();
+      } else if (msg.type === "JOURNALIST_PROBE" && gameState.phase === "day") {
+        const jour = gameState.players.find(p => p.id === senderId && p.alive && p.role === "journalist");
+        const target = gameState.players.find(p => p.id === msg.targetId && p.alive);
+        if (!jour || !target || gameState.journalistUsedRound === gameState.round) return;
+
+        gameState.journalistUsedRound = gameState.round;
+        const clue = target.role === "thief"
+          ? `📰 إشارة شك على ${target.name}.`
+          : `📰 ${target.name} كيبان عادي فـ التحقيق.`;
+        gameState.chat.push({ id: Date.now(), sender: "📰 الصحافي", text: clue, isAi: true });
+        broadcastState();
+      } else if (msg.type === "VOTE" && gameState.phase === "day") {
+        const voter = gameState.players.find(p => p.id === senderId && p.alive);
+        if (!voter || gameState.votes[senderId]) return;
+        gameState.votes[senderId] = msg.targetId;
+        hostCheckDayVotesEarlyComplete();
+      } else if (msg.type === "SNIPER_SHOT" && gameState.phase === "sniper_revenge") {
+        if (senderId !== gameState.sniperId) return;
+        stopHostPhaseTimer();
+        const target = gameState.players.find(p => p.id === msg.targetId && p.alive);
+        if (target) {
+          target.alive = false;
+          gameState.chat.push({ id: Date.now(), sender: "🤖 الراوي", text: `🎯 القنّاص دا معاه ${target.name}.`, isAi: true });
+        }
+        gameState.sniperId = null;
+        if (!hostCheckWin()) hostStartNextNight();
+      } else if (msg.type === "CHAT") {
+        if (gameState.phase === "night") return;
+        const sender = gameState.players.find(p => p.id === senderId);
+        if (!sender) return;
+        gameState.chat.push({ id: Date.now(), sender: sender.name, text: msg.text.slice(0, 120), isAi: false });
+        broadcastState();
+      } else if (msg.type === "ASK_AI") {
+        if (gameState.phase === "night") return;
+        generateAiNarratorComment(msg.prompt || "").then(comment => {
+          gameState.narrator = comment;
+          gameState.chat.push({ id: Date.now(), sender: "🤖 الراوي", text: comment, isAi: true });
+          broadcastState();
+        });
+      }
+    }
+
+    function sendActionToHost(msg) {
+      playAudioCue("click");
+      if (isHost) {
+        handleIncomingAction(myPeerId, msg);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send(msg);
+      }
+    }
+
+    function renderClientView() {
+      if (!clientView) return;
+
+      if (clientView.phase === "lobby") {
+        showSection("waitingRoomSection");
+        document.getElementById("roomCodeDisplay").textContent = roomCode;
+        document.getElementById("playerCountLabel").textContent = `اللاعبون ( ${clientView.players.length} / 4 )`;
+        document.getElementById("hostControls").classList.toggle("hidden", !isHost);
+        document.getElementById("guestWaitMsg").classList.toggle("hidden", isHost);
+        document.getElementById("startGameBtn").disabled = clientView.players.length < 4;
+
+        const list = document.getElementById("playersList");
+        list.innerHTML = "";
+        clientView.players.forEach(p => {
+          const div = document.createElement("div");
+          div.className = "player-item";
+          div.innerHTML = `
+            <span>${p.isBot ? "🤖" : "📱"} ${p.name} ${p.id === myPeerId ? "(أنت)" : ""}</span>
+            <span class="tag">${p.isBot ? "AI" : "متصل"}</span>
+          `;
+          list.appendChild(div);
+        });
+        return;
+      }
+
+      showSection("gameSection");
+      document.getElementById("roundBadge").textContent = `جولة ${clientView.round}`;
+      document.getElementById("narratorText").textContent = clientView.narrator;
+      document.getElementById("hostResetArea").classList.toggle("hidden", !isHost);
+
+      const timerStrip = document.getElementById("timerStrip");
+      if (clientView.phase === "gameover") {
+        timerStrip.classList.add("hidden");
+      } else {
+        timerStrip.classList.remove("hidden");
+        const secs = Math.max(0, clientView.timeLeft ?? PHASE_DURATION);
+        const secEl = document.getElementById("timerSeconds");
+        secEl.textContent = `${secs} ثانية`;
+        secEl.classList.toggle("timer-urgent", secs <= 10);
+      }
+
+      const isNight = clientView.phase === "night";
+      if (isNight) stopMicIfActive();
+
+      document.getElementById("nightSilenceNotice").classList.toggle("hidden", !isNight);
+      document.getElementById("dayTalkControls").classList.toggle("hidden", isNight);
+      document.getElementById("askAiNarratorBtn").classList.toggle("hidden", isNight);
+
+      if (clientView.narrator && clientView.narrator !== lastNarratorSeen) {
+        lastNarratorSeen = clientView.narrator;
+        if (isNight) playAudioCue("night");
+        else if (clientView.phase === "day") playAudioCue("day");
+        else if (clientView.phase === "gameover") playAudioCue("win");
+      }
+
+      const roleData = ROLES_INFO[clientView.myRole] || ROLES_INFO.resident;
+      document.getElementById("myRoleTitle").textContent = roleData.title;
+      document.getElementById("myRoleDesc").textContent = roleData.desc;
+      document.getElementById("myFlippedTitle").textContent = roleData.flippedTitle;
+      document.getElementById("myFlippedTip").textContent = roleData.flippedTip;
+      updateCardDisplay();
+
+      const chatBox = document.getElementById("chatBox");
+      chatBox.innerHTML = "";
+      clientView.chat.forEach(m => {
+        const div = document.createElement("div");
+        div.className = `chat-msg ${m.isAi ? "ai" : ""}`;
+        div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
+        chatBox.appendChild(div);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const gList = document.getElementById("gamePlayersList");
+      gList.innerHTML = "";
+      clientView.players.forEach((p, idx) => {
+        const revealedRole = p.role ? ` (${ROLES_INFO[p.role]?.title || ""})` : "";
+        const div = document.createElement("div");
+        div.className = `player-item ${p.alive ? "" : "dead"}`;
+        div.innerHTML = `
+          <span>#${idx + 1} ${p.alive ? "🟢" : "💀"} ${p.name}${revealedRole}</span>
+          <span class="tag">${p.alive ? "حي" : "مقصى"}</span>
+        `;
+        gList.appendChild(div);
+      });
+
+      const actionArea = document.getElementById("actionArea");
+      actionArea.innerHTML = "";
+
+      if (clientView.phase === "gameover") {
+        document.getElementById("phaseTitle").textContent = "🏁 نهاية الجولة";
+        return;
+      }
+
+      if (clientView.phase === "sniper_revenge") {
+        document.getElementById("phaseTitle").textContent = "🎯 القنّاص (45ث)";
+        if (clientView.sniperId === myPeerId) {
+          actionArea.innerHTML = `<h3 style="font-size: 0.88rem;">اختار واحد يمشي معاك:</h3>`;
+          const grid = document.createElement("div");
+          grid.className = "row";
+          clientView.players.filter(p => p.alive).forEach(c => {
+            const btn = document.createElement("button");
+            btn.className = "danger";
+            btn.style.flex = "1 1 45%";
+            btn.textContent = c.name;
+            btn.onclick = () => sendActionToHost({ type: "SNIPER_SHOT", targetId: c.id });
+            grid.appendChild(btn);
+          });
+          actionArea.appendChild(grid);
+        }
+        return;
+      }
+
+      if (!clientView.myAlive) {
+        document.getElementById("phaseTitle").textContent = isNight ? "🌙 الليل" : "☀️ النهار";
+        actionArea.innerHTML = `<p style="color: #fda4af;">💀 تقصيتي من الجولة.</p>`;
+        return;
+      }
+
+      if (isNight) {
+        document.getElementById("phaseTitle").textContent = clientView.blackout ? "⚡ ظلام (45ث)" : "🌙 الليل (45ث)";
+        const myRole = clientView.myRole;
+        if (["resident", "sniper", "chief", "journalist"].includes(myRole)) {
+          actionArea.innerHTML = `<p>😴 التزم الصمت وتسنى الليل يدوز.</p>`;
+        } else if (clientView.myActed) {
+          actionArea.innerHTML = `<p style="color: #5eead4;">✅ صافي درتي حركتك.</p>`;
+        } else {
+          const candidates = clientView.players.filter(p => p.alive && (myRole === "shopkeeper" || myRole === "herbalist" || p.id !== myPeerId));
+          actionArea.innerHTML = `<h3 style="font-size: 0.88rem;">اختار قرارك:</h3>`;
+          const grid = document.createElement("div");
+          grid.className = "row";
+
+          if (myRole === "thief") {
+            const b = document.createElement("button");
+            b.className = "violet";
+            b.style.width = "100%";
+            b.textContent = "📦 صندوق الحانوت";
+            b.onclick = () => sendActionToHost({ type: "NIGHT_ACTION", openBox: true });
+            grid.appendChild(b);
+          } else if (myRole === "shopkeeper") {
+            const b = document.createElement("button");
+            b.className = "violet";
+            b.style.width = "100%";
+            b.textContent = "🔒 أمّن الصندوق";
+            b.onclick = () => sendActionToHost({ type: "NIGHT_ACTION", secureBox: true });
+            grid.appendChild(b);
+          } else if (myRole === "herbalist") {
+            const skip = document.createElement("button");
+            skip.className = "secondary";
+            skip.style.width = "100%";
+            skip.textContent = "⏭️ تخطي";
+            skip.onclick = () => sendActionToHost({ type: "NIGHT_ACTION", mode: "skip" });
+            grid.appendChild(skip);
+          }
+
+          candidates.forEach(c => {
+            const btn = document.createElement("button");
+            btn.className = "coral";
+            btn.style.flex = "1 1 45%";
+            btn.textContent = myRole === "herbalist" && !clientView.herbalistUsed?.poison ? `☠️ ${c.name}` : c.name;
+            btn.onclick = () => {
+              if (myRole === "herbalist") {
+                const mode = !clientView.herbalistUsed?.poison ? "poison" : "heal";
+                sendActionToHost({ type: "NIGHT_ACTION", mode, targetId: c.id });
+              } else {
+                sendActionToHost({ type: "NIGHT_ACTION", targetId: c.id });
+              }
+            };
+            grid.appendChild(btn);
+          });
+          actionArea.appendChild(grid);
+        }
+      } else if (clientView.phase === "day") {
+        document.getElementById("phaseTitle").textContent = "☀️ النهار (45ث)";
+
+        if (clientView.journalistCanAct) {
+          const jGrid = document.createElement("div");
+          jGrid.className = "row";
+          jGrid.style.marginBottom = "8px";
+          clientView.players.filter(p => p.alive && p.id !== myPeerId).forEach(c => {
+            const b = document.createElement("button");
+            b.className = "violet";
+            b.style.flex = "1 1 45%";
+            b.textContent = `📰 ${c.name}`;
+            b.onclick = () => sendActionToHost({ type: "JOURNALIST_PROBE", targetId: c.id });
+            jGrid.appendChild(b);
+          });
+          actionArea.appendChild(jGrid);
+        }
+
+        if (clientView.myVoted) {
+          actionArea.innerHTML += `<p style="color: #5eead4;">🗳️ صوّتي (${clientView.votesCount}/${clientView.aliveCount}).</p>`;
+        } else {
+          const note = clientView.myRole === "chief" ? " (صوتك بـ 2)" : "";
+          actionArea.innerHTML += `<h3 style="font-size: 0.88rem;">صوّت${note}:</h3>`;
+          const grid = document.createElement("div");
+          grid.className = "row";
+          clientView.players.filter(p => p.alive && p.id !== myPeerId).forEach(c => {
+            const btn = document.createElement("button");
+            btn.style.flex = "1 1 45%";
+            btn.textContent = c.name;
+            btn.onclick = () => sendActionToHost({ type: "VOTE", targetId: c.id });
+            grid.appendChild(btn);
+          });
+          actionArea.appendChild(grid);
+        }
+      }
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("micChatBtn");
+    if (SpeechRec) {
+      recognition = new SpeechRec();
+      recognition.lang = "ar-MA";
+      recognition.interimResults = false;
+
+      micBtn.onclick = () => {
+        if (clientView?.phase === "night") return alert("🤫 ممنوع الهضرة بالليل.");
+        try {
+          isListening = true;
+          micBtn.classList.add("recording");
+          micBtn.textContent = "🎙️";
+          recognition.start();
+        } catch (e) {}
+      };
+
+      recognition.onresult = (event) => {
+        if (!isListening || clientView?.phase === "night") return;
+        const transcript = event.results[0][0].transcript;
+        if (transcript) sendActionToHost({ type: "CHAT", text: `🎤 ${transcript}` });
+      };
+
+      recognition.onend = () => stopMicIfActive();
+      recognition.onerror = () => stopMicIfActive();
+    } else {
+      micBtn.onclick = () => alert("الميكرو غير مدعوم هنا.");
+    }
+
+    document.getElementById("createOnlineRoomBtn").onclick = () => {
+      const nameVal = document.getElementById("myNameInput").value.trim();
+      if (!nameVal) return alert("كتب سميتك.");
+      myName = nameVal;
+      isHost = true;
+      roomCode = String(Math.floor(1000 + Math.random() * 9000));
+      setConnStatus("فتح الغرفة...", false);
+      peer = new Peer(`moul-lhanout-room-${roomCode}`);
+
+      peer.on("open", (id) => {
+        myPeerId = id;
+        setConnStatus(`غرفة ${roomCode}`, true);
+        gameState.players = [{ id: myPeerId, name: myName, role: "resident", alive: true, isBot: false }];
+        broadcastState();
+        playAudioCue("day");
+      });
+
+      peer.on("connection", (conn) => {
+        guestConns[conn.peer] = conn;
+        conn.on("data", (data) => handleIncomingAction(conn.peer, data));
+        conn.on("close", () => {
+          delete guestConns[conn.peer];
+          if (gameState.phase === "lobby") {
+            gameState.players = gameState.players.filter(p => p.id !== conn.peer);
+            broadcastState();
+          }
+        });
+      });
+    };
+
+    document.getElementById("joinOnlineRoomBtn").onclick = () => {
+      const nameVal = document.getElementById("myNameInput").value.trim();
+      const codeVal = document.getElementById("joinCodeInput").value.trim();
+      if (!nameVal || !/^\d{4}$/.test(codeVal)) return alert("دخل السمية وكود 4 أرقام.");
+      myName = nameVal;
+      isHost = false;
+      roomCode = codeVal;
+      setConnStatus(`دخول ${roomCode}...`, false);
+      peer = new Peer();
+
+      peer.on("open", (id) => {
+        myPeerId = id;
+        hostConn = peer.connect(`moul-lhanout-room-${roomCode}`);
+        hostConn.on("open", () => {
+          setConnStatus(`غرفة ${roomCode}`, true);
+          hostConn.send({ type: "JOIN", name: myName });
+          playAudioCue("day");
+        });
+        hostConn.on("data", (data) => {
+          if (data.type === "STATE_UPDATE") {
+            clientView = data.state;
+            renderClientView();
+          }
+        });
+      });
+    };
+
+    document.getElementById("copyCodeBtn").onclick = () => {
+      navigator.clipboard?.writeText(roomCode);
+      alert(`كود الغرفة: ${roomCode}`);
+    };
+
+    document.getElementById("addBotsBtn").onclick = () => {
+      if (!isHost) return;
+      const bots = ["أمين AI", "سلمى AI", "حمزة AI", "نورة AI", "كريم AI", "مريم AI", "طارق AI"];
+      bots.forEach((b, i) => {
+        if (gameState.players.length < 8 && !gameState.players.some(p => p.name === b)) {
+          gameState.players.push({ id: `bot-${Date.now()}-${i}`, name: b, role: "resident", alive: true, isBot: true });
+        }
+      });
+      broadcastState();
+    };
+
+    document.getElementById("startGameBtn").onclick = () => {
+      if (!isHost || gameState.players.length < 4) return;
+      hostAssignRoles();
+      cardState = "closed";
+      updateCardDisplay();
+      gameState.round = 1;
+      gameState.phase = "night";
+      gameState.sniperId = null;
+      gameState.journalistUsedRound = 0;
+      gameState.herbalistUsed = { heal: false, poison: false };
+      gameState.nightActions = {
+        thiefTarget: null, thiefOpenedBox: false, guardTarget: null,
+        keeperTarget: null, keeperSecuredBox: false, gossipTarget: null,
+        herbalistAction: null, actedIds: {}
+      };
+      gameState.votes = {};
+      hostPrepareRoundEvents();
+      gameState.narrator = `🌙 الجولة 1 (45ث). ${gameState.swappedInfo}`;
+      gameState.chat = [];
+      hostRunBotNightActions();
+      startHostPhaseTimer();
+      hostCheckNightEarlyComplete();
+    };
+
+    document.getElementById("resetGameBtn").onclick = () => {
+      if (!isHost) return;
+      stopHostPhaseTimer();
+      stopMicIfActive();
+      cardState = "closed";
+      updateCardDisplay();
+      gameState.phase = "lobby";
+      gameState.round = 1;
+      gameState.votes = {};
+      gameState.chat = [];
+      broadcastState();
+    };
+
+    document.getElementById("sendChatBtn").onclick = () => {
+      if (clientView?.phase === "night") return alert("🤫 ممنوع الهضرة بالليل.");
+      const inp = document.getElementById("chatInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      sendActionToHost({ type: "CHAT", text: txt });
+      inp.value = "";
+    };
+
+    document.getElementById("chatInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("sendChatBtn").click();
+    });
+
+    document.getElementById("askAiNarratorBtn").onclick = () => {
+      if (clientView?.phase === "night") return;
+      sendActionToHost({ type: "ASK_AI", prompt: "علق على الوضع" });
+    };
+
+    document.getElementById("replayNarratorBtn").onclick = () => {
+      playAudioCue(clientView?.phase === "night" ? "night" : "day");
+    };
+
+    document.getElementById("testVoiceBtn").onclick = () => playAudioCue("day");
+
+    document.getElementById("toggleSoundBtn").onclick = () => {
+      soundOn = !soundOn;
+      document.getElementById("toggleSoundBtn").textContent = soundOn ? "🔊 الصوت" : "🔇 صامت";
+      if (!soundOn && currentAudioPlayer) currentAudioPlayer.pause();
+    };
+
+    document.getElementById("toggleAiConfigBtn").onclick = () => {
+      document.getElementById("aiConfigPanel").classList.toggle("hidden");
+    };
+
+    document.getElementById("saveKeyBtn").onclick = () => {
+      geminiApiKey = document.getElementById("geminiKeyInput").value.trim();
+      localStorage.setItem("moul_gemini_key", geminiApiKey);
+      document.getElementById("aiConfigPanel").classList.add("hidden");
+      alert(geminiApiKey ? "✅ تم حفظ المفتاح" : "تم مسح المفتاح");
+    };
+  </script>
+</body>
+</html>
